@@ -12,8 +12,8 @@
   "n": 2,
   "t": "2027-01-11T09:00",
   "label": "pcp_status",
-  "outcome": "in_progress",
-  "lines": 10,
+  "outcome": "unclear",
+  "lines": 12,
   "ungrounded_discarded": 0,
   "file": "02_pcp_status.txt"
  },
@@ -76,7 +76,7 @@
   "t": "2027-01-14T10:00",
   "label": "supplier_sup-07_schedule",
   "outcome": "delivery Tue 19 Jan",
-  "lines": 6,
+  "lines": 4,
   "ungrounded_discarded": 0,
   "file": "09_supplier_sup-07_schedule.txt"
  },

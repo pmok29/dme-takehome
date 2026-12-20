@@ -12,7 +12,7 @@ Design (borrowed from how Infinitus constrains its voice agents):
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import Literal, Optional
 
 from pydantic import BaseModel
@@ -122,16 +122,17 @@ def grounded(quote: Optional[str], said: str) -> bool:
     return bool(q) and f" {q} " in f" {_flatten(said)} "
 
 
-NUMBER_WORDS = {"one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve",
-                "fourteen", "fifteen", "twenty", "thirty", "a week", "a couple", "few", "next", "tomorrow", "monday",
-                "tuesday", "wednesday", "thursday", "friday"}
+# Spoken durations that back a day count without stating the number itself.
+DURATION_WORDS = ("a week", "a couple", "few", "next", "tomorrow", "monday", "tuesday", "wednesday", "thursday", "friday")
 
 
 def value_supported(q: "Question", value, quote: str) -> bool:
     """The quote must also back the value, not just exist: a real quote saying K0004 can't support K0001."""
     nq = f" {_flatten(quote)} "
     if q.kind == "int":
-        return f" {value} " in nq or any(f" {w} " in nq for w in NUMBER_WORDS)
+        said = rules.spoken_numbers(quote)
+        in_weeks = " week" in nq and value % 7 == 0 and value // 7 in said  # "two weeks" backs 14 days
+        return value in said or in_weeks or any(f" {w} " in nq for w in DURATION_WORDS)
     if q.kind == "text" and q.key == "owner":
         return f" {_flatten(str(value)).split(' ')[0]} " in nq
     return True  # bool/enum: the quote is the evidence; a reviewer reads it in the brief
@@ -149,10 +150,8 @@ class Conversation:
     llm: ModelClient
     persona: "object"           # sim.Callee: .greeting, .reply(llm, turns)
     audience: str               # "supplier" | "pcp" | "patient"
-    reintro: str = INTRO
     turns: list[Utterance] = field(default_factory=list)
     ended: bool = False
-    ungrounded: int = 0
     agent_lines: int = 0
     unlocked: set[str] = field(default_factory=set)   # extra disclosures, e.g. after identity check
     pending: str = ""            # answer to something they asked, said before our next line
@@ -162,6 +161,24 @@ class Conversation:
 
     def __post_init__(self):
         self.turns.append(Utterance("callee", self.persona.greeting))
+
+    @property
+    def reintro(self) -> str:
+        return INTRO if self.audience == "supplier" else ""
+
+    @property
+    def ungrounded(self) -> int:
+        return len(self.discarded)
+
+    def repeat_ok(self, topic: str, full: str, short: str | None = None) -> str | None:
+        """The one repetition rule for every call: the first time a topic comes up say it in full, the
+        second time once more firmly, after that return None so the caller moves on (or hands to a person)."""
+        n = self.told[topic] = self.told.get(topic, 0) + 1
+        if n == 1:
+            return full
+        if n == 2:
+            return f"As I mentioned, {_lower_first(short or full)}"
+        return None
 
     @staticmethod
     def _fmt(turns) -> str:
@@ -188,7 +205,7 @@ class Conversation:
 
     def _disclose(self, topic: Optional[str]) -> str:
         allowed = rules.DISCLOSE[self.audience] | self.unlocked
-        if topic in allowed and topic in TOPICS:
+        if topic in allowed and topic in TOPICS and topic not in rules.NEVER_BY_PHONE:
             return TOPICS[topic]
         return DEFLECT.get(topic or "", NOT_BY_PHONE)
 
@@ -222,7 +239,7 @@ class Conversation:
                     if it.also_asked:
                         self.pending = self._disclose(it.also_asked)
                     return Answer(value, it.quote, "grounded")
-                self.ungrounded += 1  # model claimed an answer we cannot find in the words: discard it
+                # model claimed an answer we cannot find in the words: discard it
                 self.discarded.append({"question": q.key, "claimed_value": it.value, "claimed_quote": it.quote})
                 it.intent = "hedge"
             if it.intent in ("refuse", "goodbye") or self.ended:
@@ -234,13 +251,12 @@ class Conversation:
             elif it.intent in ("transfer", "other"):  # someone new picked up, or we're back from hold
                 reply = self.say(self.reintro + short)
             elif it.intent == "question":
-                # Never repeat the same answer a third time: say it, then say it once more firmly, then move on.
                 topic = it.asked_about or "other"
-                n = self.told[topic] = self.told.get(topic, 0) + 1
-                if n == 1:
-                    reply = self.say(f"{self._disclose(topic)} {short}")
-                elif n == 2:
-                    reply = self.say(f"As I mentioned, {_lower_first(self._disclose(topic))} For now I just need to know: {short}")
+                line = self.repeat_ok(topic, self._disclose(topic))
+                if line and self.told[topic] == 1:
+                    reply = self.say(f"{line} {short}")
+                elif line:
+                    reply = self.say(f"{line} For now I just need to know: {short}")
                 else:
                     self.gave_up.append(q.key)
                     self.pending = "Understood, we'll leave that one for now."
@@ -324,9 +340,7 @@ PCP_STATUS = Question(
 PCP_OWNER = Question(
     "owner", "Who is handling it, so I can follow up with them directly?", "text",
     hint="the person's name, plus a direct line if given")
-PCP_ROUTE = Question(
-    "owner", "Could you get it to Dr. Chen's medical assistant directly? What's their name and best direct line?", "text",
-    hint="the person's name, plus a direct line if given")
+PCP_ROUTE = replace(PCP_OWNER, text="Could you get it to Dr. Chen's medical assistant directly? What's their name and best direct line?")
 
 
 def pcp_status(conv: Conversation) -> tuple[Answer, Answer]:
@@ -336,7 +350,7 @@ def pcp_status(conv: Conversation) -> tuple[Answer, Answer]:
         owner = conv.ask(PCP_OWNER)
     elif status.value != "sent":  # not received, or nobody could say: get it to a named person
         owner = conv.ask(PCP_ROUTE)
-    if not conv.ended:
+    if not conv.ended:  # their reply here is evidence too ("Priya will fax it once Dr. Chen signs")
         conv.say("Thank you. Please fax the signed order to 312-555-0100, attention care coordination.")
     if not conv.ended:
         conv.close("I'll check back tomorrow. Thanks so much. Goodbye.")
@@ -370,6 +384,8 @@ QUESTION_HINT = ('if she asks something, intent is "answer" and value is the kin
                  'the numbers back to check she has them right; "billing" if she asks how or when she gets billed or pays; '
                  '"cost" if she asks how much; "none" if she has no questions or says thanks. If she reads numbers back AND '
                  'asks something new, report the new question, not "confirm"')
+QUESTION_KIND = Question("question_type", "Do you have any questions?", "enum", QUESTION_TYPES, hint=QUESTION_HINT)
+CALLBACK_LINE = "I want to get this right for you, so someone from your care team will call you back to go through it with you."
 
 
 def patient_update(conv: Conversation, case: dict, supplier: str, delivery: str, cost: rules.Cost) -> dict:
@@ -397,29 +413,23 @@ def patient_update(conv: Conversation, case: dict, supplier: str, delivery: str,
         "deductible": f"you pay the first part of the year's costs yourself, which is why it's about ${cost.start_amount:.0f} at first.",
         "billing": "it's usually a monthly bill from the supplier for your share.",
     }
-    callback = "I want to get this right for you, so someone from your care team will call you back to go through it with you."
-    asked: dict[str, int] = {}
+    def promise_callback(kind: str) -> None:
+        if kind not in out["callback"]:
+            out["callback"].append(kind)
+
     reply = conv.say(
         f"Thank you, Eleanor. Good news: Dr. Chen signed the order for your wheelchair, and {supplier} will deliver it on "
         f"{delivery}. {faq['cost']} Do you have any questions?")
     for turn in range(5):
         if conv.ended:
             return out
-        last_turn = turn == 4
-        it = conv.interpret(Question("question_type", "Do you have any questions?", "enum", QUESTION_TYPES, hint=QUESTION_HINT), reply)
+        it = conv.interpret(QUESTION_KIND, reply)
         kind = (it.value or "").lower()
         if it.intent not in ("answer", "question") or kind not in QUESTION_TYPES:
             kind = "other" if it.intent == "question" else "none"
         if kind == "none":
             break
         out["questions"].append(kind)
-        if last_turn and kind != "confirm":  # out of turns but she's still asking: never hang up on a question
-            answered = kind != "other" and kind not in asked
-            if not answered and kind not in out["callback"]:
-                out["callback"].append(kind)
-            lead = faq[kind] + " " if answered else ""
-            conv.say(lead + "If anything else comes up, someone from your care team will call you back.")
-            break
         if kind == "confirm":
             # Code, not the model, checks her numbers: both amounts must be in what she said.
             said = rules.spoken_numbers(reply)
@@ -431,29 +441,27 @@ def patient_update(conv: Conversation, case: dict, supplier: str, delivery: str,
             else:
                 reply = conv.say(f"Not quite, let me say it simply: {short['cost']} Anything else?")
             continue
-        n = asked[kind] = asked.get(kind, 0) + 1
-        if kind == "other" and "other" not in out["callback"]:
-            out["callback"].append("other")
-        if n == 1:
-            reply = conv.say(faq[kind] + " Anything else?")
-        elif n == 2 and kind in short:
-            reply = conv.say(f"As I mentioned, {short[kind]} Anything else?")
-        else:  # asked again: a person should go through it with her, not a third recitation
-            if kind not in out["callback"]:
-                out["callback"].append(kind)
-            reply = conv.say(callback + " Anything else for now?")
+        if kind == "other":
+            promise_callback(kind)
+        key = f"faq:{kind}"
+        # A second ask gets the short form if there is one; with no short form, a person calls her back instead.
+        line = conv.repeat_ok(key, faq[kind], short.get(kind)) if kind in short or key not in conv.told else None
+        if line is None:  # asked a third time: a person should go through it with her, not another recital
+            promise_callback(kind)
+            conv.say(CALLBACK_LINE)
             break
-    if out["understood"]:
-        conv.close("Thank you, Eleanor. We'll check in after the delivery. Take care. Goodbye.")
-        return out
-    # teach-back: the standard way to check a patient understood, not just heard
-    tb = conv.ask(Question("monthly_cost", "Just so I know I explained it well, about how much will you pay each month to start with?",
-                           "int", hint="dollars, as a whole number", tentative_ok=True))
-    understood = tb.status == "grounded" and abs(int(tb.value) - cost.start_amount) <= 2
-    if not understood and not conv.ended:
-        conv.say(f"No problem, it's confusing. It's about ${cost.start_amount:.0f} a month at first, then about "
-                 f"${cost.then_amount:.0f} a month. We'll also mail you a letter with this.")
-    out["understood"] = understood
+        if turn == 4:  # out of turns but she's still asking: answer, and never hang up on a question
+            conv.say(f"{line} If anything else comes up, someone from your care team will call you back.")
+            break
+        reply = conv.say(f"{line} Anything else?")
+    if not out["understood"] and not conv.ended:
+        # teach-back: the standard way to check a patient understood, not just heard
+        tb = conv.ask(Question("monthly_cost", "Just so I know I explained it well, about how much will you pay each month to start with?",
+                               "int", hint="dollars, as a whole number", tentative_ok=True))
+        out["understood"] = tb.status == "grounded" and abs(int(tb.value) - cost.start_amount) <= 2
+        if not out["understood"] and not conv.ended:
+            conv.close(f"No problem, it's confusing. It's {short['cost']} We'll also mail you a letter with this. "
+                       "Thank you, Eleanor. Take care. Goodbye.")
     if not conv.ended:
         conv.close("Thank you, Eleanor. We'll check in after the delivery. Take care. Goodbye.")
     return out

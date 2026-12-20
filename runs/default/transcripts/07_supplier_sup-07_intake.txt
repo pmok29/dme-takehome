@@ -2,17 +2,17 @@ supplier_sup-07_intake  |  Wed 13 Jan 2027 10:00  |  outcome: commit
 
 CALLEE: Halsted Home Health Supply, this is Tasha at the front desk.
 AGENT: Hi, this is Alex, a care coordinator calling on behalf of a Medicare patient who needs a standard manual wheelchair. Are you currently accepting new Original Medicare Part B patients?
-CALLEE: May I have the patient's name and insurance information, please?
+CALLEE: I'd be happy to help. May I have the patient's name and insurance information first?
 AGENT: The patient is Eleanor Martinez. Are you currently accepting new Original Medicare Part B patients?
-CALLEE: Thank you. May I have Eleanor's insurance information, please?
+CALLEE: Thank you, Alex. I have Eleanor Martinez's name. May I have the insurance information before I go over the details?
 AGENT: She has Original Medicare Part B, with no supplemental plan. Are you currently accepting new Original Medicare Part B patients?
-CALLEE: Yes, we are accepting new Original Medicare Part B patients.
-AGENT: Do you have a standard manual wheelchair, HCPCS code K0001, available now?
-CALLEE: Yes, we have the K0001 standard manual wheelchair in stock right now.
-AGENT: Do you deliver to ZIP code 60625, near North Damen Avenue and Lawrence?
-CALLEE: Yes, we deliver to ZIP 60625.
+CALLEE: Yes, we accept new Original Medicare Part B patients. May I have the insurance ID number to start the order?
+AGENT: We'll send her Medicare number with the referral once you're taking the order; I don't give it out over the phone. Do you have a standard manual wheelchair, HCPCS code K0001, available now?
+CALLEE: Yes, we have the K0001 wheelchair available now. Is the referral form ready to submit?
+AGENT: I'm not able to share that over the phone, but it will be on the paperwork. Do you deliver to ZIP code 60625, near North Damen Avenue and Lawrence?
+CALLEE: Yes, we deliver to ZIP 60625. Delivery takes about 5 days once we receive a signed order.
 AGENT: Once you have the signed order from her doctor, how many days until you could deliver?
-CALLEE: About 5 days once the signed order is received.
+CALLEE: About 5 days once we receive the signed order.
 AGENT: Great. If we fax you the referral today, will you take her order?
-CALLEE: Yes, we'll take the order.
+CALLEE: Yes, we'll take the order once we receive the referral.
 AGENT: Thank you. We'll fax the referral over today and I'll check in tomorrow. Goodbye.

@@ -61,7 +61,8 @@ def write(case, out: Path) -> Path:
     s = case.llm.stats
     ungrounded = sum(c["ungrounded_discarded"] for c in case.calls)
     L.append("## AI usage\n")
-    L.append(f"- Model requests: {s.requests} live, {s.replayed} replayed from recording, {s.failovers} provider failovers")
+    L.append(f"- Model requests: {s.requests} live, {s.replayed} replayed from recording, {s.failovers} provider failovers, "
+             f"{s.cutoff_retries} cut-off replies asked again")
     L.append(f"- By endpoint: {json.dumps(s.by_endpoint)}")
     L.append(f"- Answers thrown away because the quoted words were not in the transcript: **{ungrounded}**")
     for e in case.events:

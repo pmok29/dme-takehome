@@ -36,7 +36,6 @@ class SupplierLead:
     facts: dict = field(default_factory=dict)
     quotes: dict = field(default_factory=dict)
     reason: str = ""
-    committed_at: datetime | None = None
     retry_at: datetime | None = None
 
 
@@ -44,7 +43,6 @@ class SupplierLead:
 class OrderState:
     status: str = "not_requested"  # requested, routed, valid, invalid
     owner: str | None = None
-    first_call: datetime | None = None
     corrections: int = 0
     problems: list[str] = field(default_factory=list)
     fields: dict = field(default_factory=dict)
@@ -86,7 +84,7 @@ class Coordinator:
         heapq.heappush(self._q, (rules.business_time(when), next(self._seq), task, args))
 
     def _conversation(self, persona, audience: str):
-        return calls.Conversation(self.llm, persona, audience, reintro=calls.INTRO if audience == "supplier" else "")
+        return calls.Conversation(self.llm, persona, audience)
 
     def _save_call(self, conv, label: str, outcome: str) -> None:
         n = len(self.calls) + 1
@@ -179,7 +177,7 @@ class Coordinator:
             s.status, s.reason = "rejected", a.reason
             self.log("supplier.rejected", f"{s.name}: {a.reason}", evidence=quotes)
         elif a.verdict == "commit":
-            s.status, s.committed_at, s.reason = "committed", self.now, a.reason
+            s.status, s.reason = "committed", a.reason
             self.world.committed.add(s.id)
             (self.out / f"referral_{s.id}.txt").write_text(rules.referral(self.case, s.name, f"{self.now:%m/%d/%Y}"))
             self.log("supplier.committed", f"{s.name}: {a.reason} Referral faxed. Verify {rules.after(self.now, rules.VERIFY_COMMIT_AFTER_H):%a %H:%M}, silence tripwire at +{rules.SILENCE_TRIPWIRE_H}h.", evidence=quotes)
@@ -231,7 +229,6 @@ class Coordinator:
             return
         conv = self._conversation(self.world.practice_callee("status"), "pcp")
         status, owner = calls.pcp_status(conv)
-        self.order.first_call = self.order.first_call or self.now
         outcome = status.value if status.status == "grounded" else "unclear"
         self._save_call(conv, "pcp_status", outcome)
         if owner.status == "grounded":

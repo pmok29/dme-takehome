@@ -49,11 +49,11 @@ DEFAULT_ROLES = {
 }
 
 
+CUTOFF_BOOST = 6      # a reasoning model cut off at 300 tokens usually finishes within 1800
+MAX_BUDGET = 8000     # never ask for more than most free-tier models accept
+
+
 class ModelError(RuntimeError):
-    pass
-
-
-class ReplayMiss(ModelError):
     pass
 
 
@@ -78,6 +78,7 @@ class Stats:
     requests: int = 0
     replayed: int = 0
     failovers: int = 0
+    cutoff_retries: int = 0     # replies cut off by the token limit and asked again with more room
     by_endpoint: dict = field(default_factory=dict)
 
 
@@ -120,6 +121,9 @@ class ModelClient:
         self._clients: dict[str, object] = {}
         self._no_response_format: set[str] = set()
         self._seen: dict[str, int] = {}
+        self._boost: dict[str, int] = {}    # endpoint -> budget multiplier that stopped its replies being cut off
+        self._dead: set[str] = set()        # endpoints that can't recover this run (bad key, unknown model, daily quota)
+        self._dirty = False
         self._cache: dict[str, str] = {}
         if cache_path.exists():
             self._cache = json.loads(cache_path.read_text())
@@ -147,9 +151,10 @@ class ModelClient:
         raise ModelError(f"{role}: model output failed schema validation twice: {last_err}")
 
     def save(self) -> None:
-        if not self.replay:
+        if self._dirty and not self.replay:
             self.cache_path.parent.mkdir(parents=True, exist_ok=True)
             self.cache_path.write_text(json.dumps(self._cache, indent=1))
+            self._dirty = False
 
     # ---------- internals ----------
 
@@ -164,7 +169,7 @@ class ModelClient:
         key = self._key(role, system, messages, schema, attempt)
         if self.replay:
             if key not in self._cache:
-                raise ReplayMiss(f"no recorded response for {role} request {key}; the code or data changed since recording")
+                raise ModelError(f"no recorded response for {role} request {key}; the code or data changed since recording")
             self.stats.replayed += 1
             return self._cache[key]
 
@@ -172,9 +177,14 @@ class ModelClient:
         errors = []
         for i, spec in enumerate(specs):
             ep = Endpoint.parse(spec)
+            if str(ep) in self._dead:
+                errors.append(f"{ep}: skipped, failed permanently earlier this run")
+                continue
             try:
                 out = self._call_endpoint(ep, system, messages, schema, max_tokens)
             except Exception as e:  # provider down, quota spent, bad model id: try the next one
+                if _permanent(e):
+                    self._dead.add(str(ep))
                 errors.append(f"{ep}: {type(e).__name__}: {str(e)[:200]}")
                 if i + 1 < len(specs):
                     self.stats.failovers += 1
@@ -182,6 +192,7 @@ class ModelClient:
             self.stats.requests += 1
             self.stats.by_endpoint[str(ep)] = self.stats.by_endpoint.get(str(ep), 0) + 1
             self._cache[key] = out
+            self._dirty = True
             return out
         raise ModelError(f"all providers failed for role {role}:\n  " + "\n  ".join(errors))
 
@@ -204,11 +215,27 @@ class ModelClient:
         return client
 
     def _call_endpoint(self, ep: Endpoint, system, messages, schema, max_tokens) -> str:
+        """One request to one endpoint. A reply cut off by the token limit (a reasoning model that spent the
+        budget thinking, or one that stopped mid-sentence: "extension 2" for 214) is never used: ask once more
+        with room, and remember that budget for this endpoint so later requests don't pay twice."""
         client = self._client(ep)
-        self._throttle.wait(ep.provider)
-        if ep.provider == "anthropic":
-            return self._call_anthropic(client, ep, system, messages, schema, max_tokens)
+        call = self._call_anthropic if ep.provider == "anthropic" else self._call_openai
+        boost = self._boost.get(str(ep), 1)
+        for attempt in range(2):
+            self._throttle.wait(ep.provider)
+            content, cut_off = call(client, ep, system, messages, schema, min(max_tokens * boost, MAX_BUDGET))
+            if not cut_off:
+                if boost > 1:
+                    self._boost[str(ep)] = boost  # remember only a boost that worked
+                break
+            if attempt == 0:
+                self.stats.cutoff_retries += 1
+                boost *= CUTOFF_BOOST
+        if cut_off or not content:
+            raise ModelError(f"{ep} returned {'a cut-off' if cut_off else 'an empty'} reply")
+        return content
 
+    def _call_openai(self, client, ep: Endpoint, system, messages, schema, max_tokens) -> tuple[str, bool]:
         sys = system
         if schema is not None:
             sys += (
@@ -234,25 +261,30 @@ class ModelClient:
                 resp = client.chat.completions.create(**kwargs)
             else:
                 raise
-        content = resp.choices[0].message.content
-        if resp.choices[0].finish_reason == "length":
-            # Cut off: a reasoning model spent the budget thinking (empty reply), or stopped mid-sentence,
-            # which once turned "extension 214" into "extension 2". Give it room once.
-            kwargs["max_tokens"] = max_tokens * 6
-            resp = client.chat.completions.create(**kwargs)
-            content = resp.choices[0].message.content
-        if not content:
-            raise ModelError(f"{ep} returned an empty message (finish_reason={resp.choices[0].finish_reason})")
-        return content.strip()
+        choice = resp.choices[0]
+        return (choice.message.content or "").strip(), choice.finish_reason == "length"
 
-    def _call_anthropic(self, client, ep: Endpoint, system, messages, schema, max_tokens) -> str:
+    def _call_anthropic(self, client, ep: Endpoint, system, messages, schema, max_tokens) -> tuple[str, bool]:
         common = dict(model=ep.model, system=system, messages=messages, output_config={"effort": "low"})
         if schema is not None:
             resp = client.messages.parse(max_tokens=max(max_tokens, 2000), output_format=schema, **common)
+            if resp.stop_reason == "max_tokens":
+                return "", True
             if resp.stop_reason == "refusal" or resp.parsed_output is None:
                 raise ModelError(f"anthropic returned no parsed output (stop_reason={resp.stop_reason})")
-            return resp.parsed_output.model_dump_json()
+            return resp.parsed_output.model_dump_json(), False
         resp = client.messages.create(max_tokens=max(max_tokens, 1000), **common)
         if resp.stop_reason == "refusal":
             raise ModelError("anthropic refused")
-        return "".join(b.text for b in resp.content if b.type == "text").strip()
+        text = "".join(b.text for b in resp.content if b.type == "text").strip()
+        return text, resp.stop_reason == "max_tokens"
+
+
+def _permanent(e: Exception) -> bool:
+    """Errors that won't fix themselves within a run: retrying them only wastes time and rate limit."""
+    status, msg = getattr(e, "status_code", None), str(e)
+    if status == 401 or "is not set" in msg:
+        return True
+    if status == 404 and re.search(r"model.*(not found|does not exist)", msg, re.I):  # not a host warming up
+        return True
+    return status == 429 and bool(re.search(r"per day|requests per day|RPD|daily", msg, re.I))

@@ -2,7 +2,7 @@ patient_delivery_check  |  Tue 19 Jan 2027 16:00  |  outcome: arrived=True
 
 CALLEE: Hello?
 AGENT: Hi, this is Alex from your care team, checking on your wheelchair delivery. Am I speaking with Eleanor? Before I share anything, could you please tell me your date of birth?
-CALLEE: April twelfth, nineteen fifty-four.
+CALLEE: Yes, this is Eleanor. I was born April twelfth, nineteen fifty-four. Thank you.
 AGENT: Did your wheelchair arrive, and is it working for you?
-CALLEE: Yes, it arrived this morning and works just fine.
+CALLEE: Yes, it arrived this morning and it's working fine. Thank you for calling.
 AGENT: Wonderful. Thank you, Eleanor. Goodbye.

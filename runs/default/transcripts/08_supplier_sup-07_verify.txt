@@ -2,5 +2,5 @@ supplier_sup-07_verify  |  Thu 14 Jan 2027 10:00  |  outcome: confirmed
 
 CALLEE: Halsted Home Health Supply, this is Marcus.
 AGENT: Hi, this is Alex following up on Eleanor Martinez's standard manual wheelchair. We faxed you the referral yesterday. Did you receive it, and are you still set to deliver once her signed order arrives?
-CALLEE: I did receive the referral for Eleanor Martinez. May I have her insurance information to confirm the order?
+CALLEE: Yes, we received the referral for Eleanor Martinez. I'll need her insurance details and signed order to confirm the delivery timeline.
 AGENT: Perfect, thank you. Goodbye.

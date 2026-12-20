@@ -55,6 +55,7 @@ Live runs found what offline tests couldn't, and each finding changed the design
 - **Real fee schedule and Medicare enrollment checks.** Cost inputs are placeholders; the directory is trusted as enrolled.
 - **An evaluation harness.** The quote check stops fabrications, but I haven't measured how often each model misses facts.
 - **Natural speech.** Templates are safe and reviewable but stiff.
+- **Eleanor's questions skip the quote check.** Sorting what she asked (cost, billing, delivery) is a model label with no quote behind it. A wrong label only picks the wrong approved answer, never a decision; the cost read-back is still checked by code. The fix is routing her questions through the same path as every other reply.
 
 ## What's next
 

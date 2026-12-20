@@ -12,7 +12,7 @@ Python 3.10+.
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-pytest                                   # 37 tests, offline, no key
+pytest                                   # 40 tests, offline, no key
 python -m dme --replay                   # replay the recorded live run: no key, no network
 
 cp .env.example .env                     # add a free NVIDIA and/or Groq key
@@ -44,7 +44,7 @@ Three roles, each an ordered fallback list of `provider:model` in `.env` (defaul
 | `interpret` | NVIDIA Qwen4 35B | Reads each reply: intent, value, exact quote |
 | `extract` | Groq gpt-oss-120b | Reads the faxed order into fields |
 
-Providers: `nvidia` and `groq` (both free tiers), `openrouter`, `ollama`, `anthropic`. Requests are rate-limited per provider and fail over to the next endpoint on errors or exhausted quota. A live run takes 40 to 75 requests and 5 to 12 minutes.
+Providers: `nvidia` and `groq` (both free tiers), `openrouter`, `ollama`, `anthropic`. Requests are rate-limited per provider and fail over to the next endpoint on errors or exhausted quota. A live run takes 40 to 75 requests and 5 to 10 minutes.
 
 ## How it works
 

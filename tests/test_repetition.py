@@ -1,29 +1,14 @@
 """Real runs showed callers asking the same thing over and over and the agent reciting the
 same line each time. The agent may say a thing twice; the third time it moves on."""
+import json
 import re
+from pathlib import Path
 
 from dme import calls, rules
-from dme.calls import Conversation, Interpretation, Question
+from dme.calls import Conversation, Question
+from tests.scripted_providers import Scripted
 
-CASE = {"patient": {"name": "Eleanor Martinez", "dob": "1954-04-12"}}
-
-
-class Scripted:
-    """Callee replies from a list; the interpreter classifies with simple rules."""
-
-    def __init__(self, replies, classify):
-        self.replies, self.classify = list(replies), classify
-        self.greeting = "Hello?"
-
-    def reply(self, llm, turns):
-        return self.replies.pop(0) if self.replies else "Okay."
-
-    def text(self, *a, **k):
-        raise AssertionError("not used")
-
-    def json(self, role, system, prompt, schema, **k):
-        reply = re.search(r'last CALLEE line: "(.*)"$', prompt, re.S).group(1)
-        return schema(**self.classify(prompt, reply))
+CASE = json.loads((Path(__file__).resolve().parent.parent / "data" / "case.json").read_text())
 
 
 def _agent_lines(conv):
@@ -31,7 +16,7 @@ def _agent_lines(conv):
 
 
 def test_supplier_demanding_medicare_id_gets_two_answers_then_we_move_on():
-    def classify(prompt, reply):
+    def classify(pending, reply):
         if "Medicare ID" in reply:
             return {"intent": "question", "asked_about": "member_id"}
         return {"intent": "answer", "value": "yes", "quote": reply}
@@ -52,8 +37,7 @@ def test_supplier_demanding_medicare_id_gets_two_answers_then_we_move_on():
 def _patient(replies, kinds):
     kinds = list(kinds)
 
-    def classify(prompt, reply):
-        pending = re.search(r'Pending question the coordinator asked: "(.*?)"\n', prompt, re.S).group(1)
+    def classify(pending, reply):
         if "date of birth" in pending:
             return {"intent": "answer", "value": reply, "quote": reply}
         if pending == "Do you have any questions?":
@@ -98,3 +82,10 @@ def test_patient_still_asking_at_the_end_is_not_hung_up_on():
     r = calls.patient_update(conv, CASE, "ChicagoLand", "Friday, January 22", cost)
     reply_to_last = _agent_lines(conv)[6]
     assert "call you back" in reply_to_last and r["callback"] == ["other"]
+
+
+def test_second_ask_with_no_short_answer_goes_to_a_person():
+    cost = rules.patient_cost()
+    conv = _patient(["When is it coming?", "Sorry, when is it coming?", "About 30."], ["delivery", "delivery"])
+    r = calls.patient_update(conv, CASE, "ChicagoLand", "Friday, January 22", cost)
+    assert r["callback"] == ["delivery"] and sum("will bring it" in l for l in _agent_lines(conv)) == 1

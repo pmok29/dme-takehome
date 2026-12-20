@@ -2,7 +2,8 @@
 from pathlib import Path
 
 from dme import calls
-from dme.calls import Conversation, Interpretation, Question
+from dme.calls import Conversation, Question
+from tests.scripted_providers import Scripted
 
 
 def test_grounded_matches_verbatim_and_light_formatting():
@@ -23,36 +24,21 @@ def test_value_must_be_backed_by_its_quote():
     days = calls.Question("lead_days", "How many days?", "int")
     assert calls.value_supported(days, 5, "about 5 days")
     assert not calls.value_supported(days, 5, "we're closed on weekends")
+    assert calls.value_supported(days, 14, "We can usually deliver in two weeks.")
+    assert not calls.value_supported(days, 14, "about two days")
     owner = calls.Question("owner", "Who?", "text")
     assert not calls.value_supported(owner, "Priya", "I'll pass it on to the doctor")
 
 
-class LyingLLM:
-    """Interpreter that claims a yes with a quote nobody said."""
-
-    def __init__(self, reply):
-        self.reply = reply
-
-    def text(self, *a, **k):
-        return self.reply
-
-    def json(self, role, system, prompt, schema, **k):
-        return schema(intent="answer", value="yes", quote="yes we have it in stock")
-
-
-class Callee:
-    greeting = "Hello?"
-
-    def __init__(self, reply):
-        self.r = reply
-
-    def reply(self, llm, turns):
-        return self.r
+def lying(reply):
+    """Callee always says `reply`; the interpreter claims a yes with a quote nobody said."""
+    s = Scripted([reply] * 10, lambda pending, said: dict(intent="answer", value="yes", quote="yes we have it in stock"))
+    return Conversation(s, s, "supplier")
 
 
 def test_fabricated_answer_is_discarded():
     reply = "Let me check with the warehouse and get back to you."
-    conv = Conversation(LyingLLM(reply), Callee(reply), "supplier")
+    conv = lying(reply)
     a = conv.ask(Question("has_k0001", "Do you have a K0001?", "bool"))
     assert a.status == "unknown" and a.value is None
     assert conv.ungrounded >= 1
@@ -96,15 +82,15 @@ def test_real_quote_with_wrong_value_is_dropped():
 
 
 def test_disclosure_is_minimum_necessary():
-    conv = Conversation(LyingLLM("x"), Callee("x"), "supplier")
+    conv = lying("x")
     assert "1954" not in conv._disclose("dob")          # suppliers don't get her DOB on an intake call
     assert "60625" in conv._disclose("zip")
-    patient = Conversation(LyingLLM("x"), Callee("x"), "patient")
+    patient = Conversation(lying("x").llm, lying("x").persona, "patient")
     assert "Medicare" not in patient._disclose("insurance")  # nothing before identity is verified
 
 
 def test_medicare_number_is_never_spoken():
-    conv = Conversation(LyingLLM("x"), Callee("x"), "supplier")
+    conv = lying("x")
     conv.unlocked |= set(calls.TOPICS)  # even with everything unlocked there is no line that carries it
     assert all("MK73" not in conv._disclose(t) for t in list(calls.TOPICS) + ["member_id"])
 

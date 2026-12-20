@@ -15,6 +15,33 @@ def _fact(system: str, label: str) -> bool:
     return bool(m and m.group(1) == "YES")
 
 
+def parse_interpret_prompt(prompt: str) -> tuple[str, str, str]:
+    """(pending question, value format, reply) from the prompt calls.Conversation.interpret builds."""
+    pending = re.search(r'Pending question the coordinator asked: "(.*?)"\n', prompt, re.S).group(1)
+    fmt = re.search(r"Value format if answered: (.*)\n", prompt).group(1)
+    reply = re.search(r'last CALLEE line: "(.*)"$', prompt, re.S).group(1)
+    return pending, fmt, reply
+
+
+class Scripted:
+    """For unit tests of one call: callee replies come from a list, and classify(pending, reply)
+    plays the interpreter by returning the Interpretation fields."""
+
+    def __init__(self, replies, classify):
+        self.replies, self.classify = list(replies), classify
+        self.greeting = "Hello?"
+
+    def reply(self, llm, turns):
+        return self.replies.pop(0) if self.replies else "Okay."
+
+    def text(self, *a, **k):
+        raise AssertionError("callee replies come from reply(), not the model")
+
+    def json(self, role, system, prompt, schema, **k):
+        pending, _, reply = parse_interpret_prompt(prompt)
+        return schema(**self.classify(pending, reply))
+
+
 class ScriptedProviders:
     def __init__(self):
         self.stats = Stats()
@@ -83,9 +110,8 @@ class ScriptedProviders:
         self.stats.requests += 1
         if role == "extract":
             return schema.model_validate(self._extract(prompt))
-        q = re.search(r'Pending question the coordinator asked: "(.*?)"\n', prompt, re.S).group(1).lower()
-        fmt = re.search(r"Value format if answered: (.*)\n", prompt).group(1)
-        reply = re.search(r'last CALLEE line: "(.*)"$', prompt, re.S).group(1)
+        q, fmt, reply = parse_interpret_prompt(prompt)
+        q = q.lower()
         r = reply.lower()
         if "hold" in r or "transfer" in r:
             return schema(intent="transfer")

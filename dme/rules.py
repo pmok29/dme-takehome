@@ -211,6 +211,8 @@ DISCLOSE = {
     "pcp": {"patient_name", "dob", "insurance", "equipment", "visit_date", "our_fax"},
     "patient": set(),  # nothing until identity is verified; see calls.patient_update
 }
+# Never said on any call, whatever is unlocked: these go only on paper (her Medicare number: the referral).
+NEVER_BY_PHONE = {"member_id"}
 
 
 MONTHS = ["january", "february", "march", "april", "may", "june", "july", "august", "september", "october", "november", "december"]
