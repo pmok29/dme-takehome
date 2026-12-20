@@ -1,0 +1,10 @@
+pcp_status  |  Tue 12 Jan 2027 09:00  |  outcome: not_received
+
+CALLEE: Sunrise Family Medicine, this is Dana, how can I help you?
+AGENT: Hi, this is Alex, a care coordinator for Dr. Chen's patient Eleanor Martinez, date of birth April 12th, 1954. Dr. Chen saw her on January 8th and noted a verbal order for a standard manual wheelchair. I'm calling about the signed written order. Has it been signed and sent?
+CALLEE: I don't see a signed order for that wheelchair in the system yet. Let me send it to Priya right away.
+AGENT: Could you get it to Dr. Chen's medical assistant directly? What's their name and best direct line?
+CALLEE: Priya is Dr. Chen's medical assistant, and her direct line is (312) 555-0198 ext 214.
+AGENT: Thank you. Please fax the signed order to 312-555-0100, attention care coordination.
+CALLEE: I'll have Priya take care of getting that signed order faxed to care coordination.
+AGENT: I'll check back tomorrow. Thanks so much. Goodbye.

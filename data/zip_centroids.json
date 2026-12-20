@@ -1,0 +1,13 @@
+{
+  "_source": "Approximate ZIP centroids (lat, lon), used only to rank the directory by distance. Derived from the addresses already in the directory; adds no facts about the suppliers.",
+  "60625": [41.9719, -87.7020],
+  "60614": [41.9227, -87.6533],
+  "60654": [41.8923, -87.6373],
+  "60618": [41.9464, -87.7042],
+  "60640": [41.9719, -87.6624],
+  "60605": [41.8676, -87.6170],
+  "60608": [41.8497, -87.6703],
+  "60657": [41.9400, -87.6533],
+  "60714": [42.0302, -87.8109],
+  "60201": [42.0560, -87.6987]
+}

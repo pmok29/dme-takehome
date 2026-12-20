@@ -1,0 +1,10 @@
+patient_update  |  Thu 14 Jan 2027 15:00  |  outcome: informed
+
+CALLEE: Hello?
+AGENT: Hi, this is Alex, a care coordinator on Eleanor Martinez's care team. Am I speaking with Eleanor? Before I share anything, could you please tell me your date of birth?
+CALLEE: April twelfth, nineteen fifty-four. That's me.
+AGENT: Thank you, Eleanor. Good news: Dr. Chen signed the order for your wheelchair, and Halsted Home Health Supply will deliver it on Tuesday, January 19. Medicare rents the chair for you. Because you don't have a supplemental plan, you'll pay about $30 a month for the first 9 months, while your yearly deductible is used up, then about $6 a month, for up to 13 months in all, about $304 in total. After that the chair is yours. These are estimates; the supplier will send the exact bill. Do you have any questions?
+CALLEE: So I'm hearing thirty dollars a month for nine months, then six dollars a month after that, and the total comes to about three hundred four dollars, and then the chair is mine? I just want to make sure I've got that right for my budget.
+AGENT: Yes, that's exactly right. Anything else?
+CALLEE: Thank you, Alex. I appreciate you calling me with the details. I'll have that ready for Tuesday.
+AGENT: Thank you, Eleanor. We'll check in after the delivery. Take care. Goodbye.

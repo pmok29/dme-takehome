@@ -1,0 +1,18 @@
+supplier_sup-07_intake  |  Wed 13 Jan 2027 10:00  |  outcome: commit
+
+CALLEE: Halsted Home Health Supply, this is Tasha at the front desk.
+AGENT: Hi, this is Alex, a care coordinator calling on behalf of a Medicare patient who needs a standard manual wheelchair. Are you currently accepting new Original Medicare Part B patients?
+CALLEE: May I have the patient's name and insurance information, please?
+AGENT: The patient is Eleanor Martinez. Are you currently accepting new Original Medicare Part B patients?
+CALLEE: Thank you. May I have Eleanor's insurance information, please?
+AGENT: She has Original Medicare Part B, with no supplemental plan. Are you currently accepting new Original Medicare Part B patients?
+CALLEE: Yes, we are accepting new Original Medicare Part B patients.
+AGENT: Do you have a standard manual wheelchair, HCPCS code K0001, available now?
+CALLEE: Yes, we have the K0001 standard manual wheelchair in stock right now.
+AGENT: Do you deliver to ZIP code 60625, near North Damen Avenue and Lawrence?
+CALLEE: Yes, we deliver to ZIP 60625.
+AGENT: Once you have the signed order from her doctor, how many days until you could deliver?
+CALLEE: About 5 days once the signed order is received.
+AGENT: Great. If we fax you the referral today, will you take her order?
+CALLEE: Yes, we'll take the order.
+AGENT: Thank you. We'll fax the referral over today and I'll check in tomorrow. Goodbye.

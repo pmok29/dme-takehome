@@ -1,0 +1,167 @@
+{
+  "_source": "SIMULATOR ONLY. The hidden truth behind each phone number, i.e. what a real call would find out. The agent never reads this file; tests/test_grounding.py::test_boundaries checks that. Invented on purpose to exercise the failure modes in the brief.",
+  "suppliers": {
+    "sup-03": {
+      "contact": "Gloria",
+      "answers": [
+        false,
+        true
+      ],
+      "accepting_medicare": false,
+      "has_k0001": true,
+      "serves_patient_zip": true,
+      "lead_days": 3,
+      "after_commit": "follow_through",
+      "style": "Friendly but busy. You paused new Medicare Part B intake last month because of staffing; you still serve existing patients."
+    },
+    "sup-09": {
+      "contact": "Dave",
+      "answers": [
+        true
+      ],
+      "accepting_medicare": true,
+      "has_k0001": true,
+      "serves_patient_zip": true,
+      "lead_days": 4,
+      "after_commit": "ghost",
+      "style": "Upbeat, says yes quickly and eagerly, a bit vague on details. You genuinely mean it on the call."
+    },
+    "sup-04": {
+      "contact": "Renee",
+      "answers": [
+        true
+      ],
+      "accepting_medicare": true,
+      "has_k0001": false,
+      "serves_patient_zip": true,
+      "lead_days": 21,
+      "after_commit": "follow_through",
+      "style": "Precise. Standard K0001 chairs are backordered from your distributor about three weeks; you only have lightweight K0003 chairs on the floor. You will offer the lightweight chair if asked about stock."
+    },
+    "sup-07": {
+      "contact": "Marcus",
+      "answers": [
+        true
+      ],
+      "gatekeeper": "The phone is answered by the front desk (Tasha). Tasha does not know about Medicare intake or stock and transfers the caller to Marcus in intake when asked about either. After the transfer, you speak as Marcus.",
+      "accepting_medicare": true,
+      "has_k0001": true,
+      "serves_patient_zip": true,
+      "lead_days": 5,
+      "after_commit": "follow_through",
+      "style": "Marcus is methodical and asks the caller for the patient's name and insurance before answering anything else."
+    },
+    "sup-01": {
+      "contact": "Jen",
+      "answers": [
+        true
+      ],
+      "accepting_medicare": true,
+      "has_k0001": true,
+      "serves_patient_zip": false,
+      "lead_days": 2,
+      "after_commit": "follow_through",
+      "style": "Your delivery vans only cover downtown and the near north side, south of Fullerton Ave. 60625 is outside that."
+    },
+    "sup-10": {
+      "contact": "Omar",
+      "answers": [
+        true
+      ],
+      "accepting_medicare": true,
+      "has_k0001": true,
+      "serves_patient_zip": true,
+      "lead_days": 6,
+      "after_commit": "follow_through",
+      "style": "You hedge on stock: you think there is one in the back but you would need to check the warehouse and you don't commit on this call."
+    },
+    "sup-12": {
+      "contact": "Linda",
+      "answers": [
+        false,
+        false,
+        false
+      ],
+      "accepting_medicare": true,
+      "has_k0001": true,
+      "serves_patient_zip": true,
+      "lead_days": 7,
+      "after_commit": "follow_through",
+      "style": "Never picks up."
+    },
+    "sup-02": {
+      "contact": "Sam",
+      "answers": [
+        true
+      ],
+      "accepting_medicare": true,
+      "has_k0001": false,
+      "serves_patient_zip": true,
+      "lead_days": 10,
+      "after_commit": "follow_through",
+      "style": "K0001 is backordered."
+    },
+    "sup-08": {
+      "contact": "Priyanka",
+      "answers": [
+        true
+      ],
+      "accepting_medicare": true,
+      "has_k0001": true,
+      "serves_patient_zip": false,
+      "lead_days": 5,
+      "after_commit": "follow_through",
+      "style": "Suburban-only delivery (Niles, Skokie, Park Ridge)."
+    },
+    "sup-06": {
+      "contact": "Hector",
+      "answers": [
+        true
+      ],
+      "accepting_medicare": false,
+      "has_k0001": true,
+      "serves_patient_zip": true,
+      "lead_days": 4,
+      "after_commit": "follow_through",
+      "style": "Not taking new Medicare patients."
+    },
+    "sup-05": {
+      "contact": "Ann",
+      "answers": [
+        true
+      ],
+      "accepting_medicare": true,
+      "has_k0001": true,
+      "serves_patient_zip": true,
+      "lead_days": 8,
+      "after_commit": "follow_through",
+      "style": "Plain and helpful."
+    },
+    "sup-11": {
+      "contact": "Kim",
+      "answers": [
+        true
+      ],
+      "accepting_medicare": true,
+      "has_k0001": true,
+      "serves_patient_zip": false,
+      "lead_days": 3,
+      "after_commit": "follow_through",
+      "style": "South side and Loop only."
+    }
+  },
+  "pcp": {
+    "front_desk": "Dana",
+    "ma": "Priya",
+    "ma_direct_line": "(312) 555-0198 ext 214"
+  },
+  "patient": {
+    "answers": [
+      false,
+      true,
+      true,
+      true
+    ],
+    "style": "Eleanor is 72, polite, a little hard of hearing, and worried about money. She gets confused by insurance words like 'deductible' and 'coinsurance' and will ask what she actually has to pay."
+  }
+}

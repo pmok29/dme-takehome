@@ -1,0 +1,42 @@
+{
+  "_source": "Intake from the brief, verbatim where the brief gives a value. Fields marked ASSUMED are not in the brief and are needed to run the case.",
+  "case_id": "eleanor-martinez-k0001",
+  "opened_at": "2027-01-11T08:00:00",
+  "patient": {
+    "name": "Eleanor Martinez",
+    "age": 72,
+    "address": "4821 N Damen Ave, Apt 2B, Chicago, IL 60625",
+    "zip": "60625",
+    "dob": "1954-04-12",
+    "phone": "(773) 555-0164",
+    "_assumed": [
+      "dob (brief gives age 72 only; needed for identity checks)",
+      "phone"
+    ]
+  },
+  "coverage": {
+    "plan": "Original Medicare (Part B)",
+    "supplemental": null,
+    "medicare_number": "1EG4-TE5-MK73",
+    "_assumed": [
+      "medicare_number (the brief gives none; this is CMS's published sample MBI, not a real person's). It goes only on the referral to the supplier that agreed to take the order, never on a call."
+    ]
+  },
+  "equipment": {
+    "description": "Standard manual wheelchair",
+    "hcpcs": "K0001"
+  },
+  "pcp": {
+    "physician": "Dr. Sarah Chen",
+    "practice": "Sunrise Family Medicine",
+    "city": "Chicago, IL",
+    "phone": "(312) 555-0198"
+  },
+  "status_at_intake": {
+    "pcp_visit_date": "2027-01-08",
+    "verbal_order_in_chart": true,
+    "written_order_submitted": false,
+    "suppliers_contacted": []
+  },
+  "our_fax": "(312) 555-0100"
+}

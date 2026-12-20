@@ -1,0 +1,14 @@
+supplier_sup-09_intake  |  Mon 11 Jan 2027 09:00  |  outcome: commit
+
+CALLEE: Belmont Medical Equipment, this is Dave.
+AGENT: Hi, this is Alex, a care coordinator calling on behalf of a Medicare patient who needs a standard manual wheelchair. Are you currently accepting new Original Medicare Part B patients?
+CALLEE: Yes, we are accepting new Original Medicare Part B patients.
+AGENT: Do you have a standard manual wheelchair, HCPCS code K0001, available now?
+CALLEE: Yes, we have a standard manual wheelchair available now.
+AGENT: Do you deliver to ZIP code 60625, near North Damen Avenue and Lawrence?
+CALLEE: Yes, we deliver to ZIP 60625.
+AGENT: Once you have the signed order from her doctor, how many days until you could deliver?
+CALLEE: About 4 days once the signed order arrives.
+AGENT: Great. If we fax you the referral today, will you take her order?
+CALLEE: Yes, we'll take the order.
+AGENT: Thank you. We'll fax the referral over today and I'll check in tomorrow. Goodbye.

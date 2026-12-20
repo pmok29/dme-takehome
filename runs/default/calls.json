@@ -1,0 +1,101 @@
+[
+ {
+  "n": 1,
+  "t": "2027-01-11T09:00",
+  "label": "supplier_sup-09_intake",
+  "outcome": "commit",
+  "lines": 12,
+  "ungrounded_discarded": 0,
+  "file": "01_supplier_sup-09_intake.txt"
+ },
+ {
+  "n": 2,
+  "t": "2027-01-11T09:00",
+  "label": "pcp_status",
+  "outcome": "in_progress",
+  "lines": 10,
+  "ungrounded_discarded": 0,
+  "file": "02_pcp_status.txt"
+ },
+ {
+  "n": 3,
+  "t": "2027-01-12T09:00",
+  "label": "pcp_status",
+  "outcome": "not_received",
+  "lines": 8,
+  "ungrounded_discarded": 0,
+  "file": "03_pcp_status.txt"
+ },
+ {
+  "n": 4,
+  "t": "2027-01-13T09:00",
+  "label": "pcp_status",
+  "outcome": "in_progress",
+  "lines": 8,
+  "ungrounded_discarded": 0,
+  "file": "04_pcp_status.txt"
+ },
+ {
+  "n": 5,
+  "t": "2027-01-13T09:00",
+  "label": "supplier_sup-03_intake",
+  "outcome": "reject",
+  "lines": 4,
+  "ungrounded_discarded": 0,
+  "file": "05_supplier_sup-03_intake.txt"
+ },
+ {
+  "n": 6,
+  "t": "2027-01-13T09:00",
+  "label": "supplier_sup-04_intake",
+  "outcome": "reject",
+  "lines": 6,
+  "ungrounded_discarded": 0,
+  "file": "06_supplier_sup-04_intake.txt"
+ },
+ {
+  "n": 7,
+  "t": "2027-01-13T10:00",
+  "label": "supplier_sup-07_intake",
+  "outcome": "commit",
+  "lines": 16,
+  "ungrounded_discarded": 0,
+  "file": "07_supplier_sup-07_intake.txt"
+ },
+ {
+  "n": 8,
+  "t": "2027-01-14T10:00",
+  "label": "supplier_sup-07_verify",
+  "outcome": "confirmed",
+  "lines": 4,
+  "ungrounded_discarded": 0,
+  "file": "08_supplier_sup-07_verify.txt"
+ },
+ {
+  "n": 9,
+  "t": "2027-01-14T10:00",
+  "label": "supplier_sup-07_schedule",
+  "outcome": "delivery Tue 19 Jan",
+  "lines": 6,
+  "ungrounded_discarded": 0,
+  "file": "09_supplier_sup-07_schedule.txt"
+ },
+ {
+  "n": 10,
+  "t": "2027-01-14T15:00",
+  "label": "patient_update",
+  "outcome": "informed",
+  "lines": 8,
+  "ungrounded_discarded": 0,
+  "file": "10_patient_update.txt"
+ },
+ {
+  "n": 11,
+  "t": "2027-01-19T16:00",
+  "label": "patient_delivery_check",
+  "outcome": "arrived=True",
+  "lines": 6,
+  "ungrounded_discarded": 0,
+  "file": "11_patient_delivery_check.txt"
+ }
+]

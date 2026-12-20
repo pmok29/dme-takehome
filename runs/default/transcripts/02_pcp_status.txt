@@ -1,0 +1,12 @@
+pcp_status  |  Mon 11 Jan 2027 09:00  |  outcome: in_progress
+
+CALLEE: Sunrise Family Medicine, this is Dana, how can I help you?
+AGENT: Hi, this is Alex, a care coordinator for Dr. Chen's patient Eleanor Martinez, date of birth April 12th, 1954. Dr. Chen saw her on January 8th and noted a verbal order for a standard manual wheelchair. I'm calling about the signed written order. Has it been signed and sent?
+CALLEE: Thanks for calling, Alex. I'll make sure Dr. Chen gets word about the wheelchair order for Eleanor Martinez. I'll have someone follow up with you.
+AGENT: Who is handling it, so I can follow up with them directly?
+CALLEE: I don't have that detail on hand, but I'll make sure the message gets to Dr. Chen. Someone from the office will be in touch.
+AGENT: Sorry, just to confirm: Who is handling it, so I can follow up with them directly?
+CALLEE: I don't have that information available, but I'll make sure Dr. Chen receives the message about Eleanor's wheelchair order. Someone from the office will reach out to you.
+AGENT: Thank you. Please fax the signed order to 312-555-0100, attention care coordination.
+CALLEE: Got it. I'll make sure Dr. Chen receives the fax request for Eleanor Martinez's wheelchair order. Someone from the office will follow up with you.
+AGENT: I'll check back tomorrow. Thanks so much. Goodbye.

@@ -1,0 +1,11 @@
+SUNRISE FAMILY MEDICINE        FAX   Page 1 of 1
+To: Care Coordination   Fax: (312) 555-0100   Date: 01/13/2027
+------------------------------------------------------------
+STANDARD WRITTEN ORDER - DURABLE MEDICAL EQUIPMENT
+Beneficiary: Eleanor Martinez        DOB: 04/12/1954
+Medicare Beneficiary Identifier: on file
+Order date: 01/13/2027
+Item: Standard manual wheelchair        HCPCS: K0001        Quantity: 1
+Length of need: 99 months
+Ordering practitioner: Sarah Chen, MD     NPI: 1234567890
+Practitioner signature: /s/ Sarah Chen, MD   (electronically signed 01/13/2027)
