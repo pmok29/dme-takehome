@@ -1,14 +1,12 @@
-pcp_status  |  Mon 11 Jan 2027 09:00  |  outcome: unclear
+pcp_status  |  Mon 11 Jan 2027 09:00  |  outcome: in_progress
 
 CALLEE: Sunrise Family Medicine, this is Dana, how can I help you?
 AGENT: Hi, this is Alex, a care coordinator for Dr. Chen's patient Eleanor Martinez, date of birth April 12th, 1954. Dr. Chen saw her on January 8th and noted a verbal order for a standard manual wheelchair. I'm calling about the signed written order. Has it been signed and sent?
-CALLEE: I'll pass along your message about the wheelchair order to the doctor. I don't have details on the signed written order status. I'll make sure it gets addressed.
-AGENT: Sorry, just to confirm: Has Eleanor Martinez's written order for the wheelchair been signed and sent?
-CALLEE: I don't have access to that information. I'll make sure Dr. Chen gets your message about the wheelchair order.
-AGENT: Could you get it to Dr. Chen's medical assistant directly? What's their name and best direct line?
-CALLEE: I don't have Dr. Chen's medical assistant's direct line or name on hand. I'll make sure your message about the wheelchair order gets to the doctor though.
-AGENT: Sorry, just to confirm: Could you get it to Dr. Chen's medical assistant directly? What's their name and best direct line?
-CALLEE: I don't have Dr. Chen's medical assistant's direct line or name on hand. I'll make sure your message about the wheelchair order gets to the doctor.
+CALLEE: I'll pass that along to the doctor. She'll review the order and get back to you.
+AGENT: Who is handling it, so I can follow up with them directly?
+CALLEE: I'm not sure who's specifically handling it — I'll make sure the doctor sees your message.
+AGENT: Sorry, just to confirm: Who is handling it, so I can follow up with them directly?
+CALLEE: I don't have that information — I'll make sure the doctor gets your message.
 AGENT: Thank you. Please fax the signed order to 312-555-0100, attention care coordination.
-CALLEE: I'll pass along the fax number 312-555-0100 to Dr. Chen. I can't send faxes myself, but I'll make sure the care coordination team gets that information.
+CALLEE: I'll make sure that gets noted in the chart. The doctor will follow up on the order.
 AGENT: I'll check back tomorrow. Thanks so much. Goodbye.

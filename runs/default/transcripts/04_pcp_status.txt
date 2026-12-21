@@ -2,9 +2,9 @@ pcp_status  |  Wed 13 Jan 2027 09:00  |  outcome: in_progress
 
 CALLEE: Dr. Chen's office, this is Priya.
 AGENT: Hi, this is Alex, a care coordinator for Dr. Chen's patient Eleanor Martinez, date of birth April 12th, 1954. Dr. Chen saw her on January 8th and noted a verbal order for a standard manual wheelchair. I'm calling about the signed written order. Has it been signed and sent?
-CALLEE: It's still with Dr. Chen for signature. I'm expecting it signed and faxed tomorrow.
+CALLEE: The order's still with Dr. Chen for signature. We're expecting it signed and faxed tomorrow. I'm Priya, handling the paperwork.
 AGENT: Who is handling it, so I can follow up with them directly?
-CALLEE: Priya is handling it.
+CALLEE: That's me, Priya. I'm handling the paperwork.
 AGENT: Thank you. Please fax the signed order to 312-555-0100, attention care coordination.
-CALLEE: It's still with Dr. Chen for signature, so I can't fax it until it's signed. I'm expecting it signed and sent tomorrow.
+CALLEE: It's not signed yet — still waiting on Dr. Chen. I'll get it faxed tomorrow.
 AGENT: I'll check back tomorrow. Thanks so much. Goodbye.

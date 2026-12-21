@@ -89,3 +89,37 @@ def test_second_ask_with_no_short_answer_goes_to_a_person():
     conv = _patient(["When is it coming?", "Sorry, when is it coming?", "About 30."], ["delivery", "delivery"])
     r = calls.patient_update(conv, CASE, "ChicagoLand", "Friday, January 22", cost)
     assert r["callback"] == ["delivery"] and sum("will bring it" in l for l in _agent_lines(conv)) == 1
+
+
+def test_patient_checking_the_delivery_date_gets_the_date_not_the_cost():
+    cost = rules.patient_cost()
+    conv = _patient(["So it comes Friday, January twenty-second?", "No, thank you.", "About 30."], ["confirm", "none"])
+    calls.patient_update(conv, CASE, "ChicagoLand", "Friday, January 22", cost)
+    assert _agent_lines(conv)[2].startswith("Yes, Friday, January 22")
+
+    conv = _patient(["So it comes Monday the twenty-fifth?", "No, thank you.", "About 30."], ["confirm", "none"])
+    calls.patient_update(conv, CASE, "ChicagoLand", "Friday, January 22", cost)
+    assert _agent_lines(conv)[2].startswith("Not quite, it comes Friday, January 22")
+
+
+def test_offer_to_take_a_message_is_not_treated_as_a_request_for_her_details():
+    def classify(pending, reply):
+        if "anything else" in reply:
+            return {"intent": "question", "asked_about": "anything_else"}
+        return {"intent": "answer", "value": "yes", "quote": reply}
+
+    s = Scripted(["I'll pass it on. Is there anything else I can note?", "Yes, it was signed and sent."], classify)
+    conv = Conversation(s, s, "pcp")
+    a = conv.ask(Question("order_signed", "Has the written order been signed and sent?", "bool"))
+    lines = _agent_lines(conv)
+    assert a.status == "grounded" and a.value is True
+    assert lines[1].startswith("No, that's everything") and "over the phone" not in lines[1]
+
+
+def test_pleasantry_after_an_answer_gets_no_deflection():
+    s = Scripted(["Yes, we are. What can I help you with?", "Yes, we do."],
+                 lambda pending, reply: {"intent": "answer", "value": "yes", "quote": reply.split(".")[0], "also_asked": "other"})
+    conv = Conversation(s, s, "supplier")
+    conv.ask(Question("accepting_medicare", "Are you accepting new Medicare patients?", "bool"))
+    conv.ask(Question("has_k0001", "Do you have a K0001?", "bool"))
+    assert _agent_lines(conv)[1] == "Do you have a K0001?"

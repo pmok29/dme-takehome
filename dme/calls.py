@@ -40,6 +40,7 @@ TOPIC_MEANING = {
     "visit_date": "when she was seen", "our_fax": "our fax number",
     "order_status": "whether the signed order is ready or when it will be sent",
     "member_id": "her Medicare number, member ID or policy number",
+    "anything_else": "whether there is anything else to add, or an offer to take a message",
 }
 
 TOPICS = {
@@ -58,6 +59,7 @@ TOPICS = {
 NOT_BY_PHONE = "I'm not able to share that over the phone, but it will be on the paperwork."
 DEFLECT = {
     "member_id": "We'll send her Medicare number with the referral once you're taking the order; I don't give it out over the phone.",
+    "anything_else": "No, that's everything, thank you.",
 }
 
 INTERPRET_SYSTEM = """You read one reply in a phone call placed by a care coordinator and report what the other person said. You do not make decisions and you never fill gaps.
@@ -236,7 +238,7 @@ class Conversation:
             if it.intent == "answer":
                 value = q.coerce(it.value)
                 if value is not None and grounded(it.quote, since_question) and value_supported(q, value, it.quote):
-                    if it.also_asked:
+                    if it.also_asked in TOPIC_MEANING:  # a side "other" is usually a pleasantry ("how can I help?"): no deflection
                         self.pending = self._disclose(it.also_asked)
                     return Answer(value, it.quote, "grounded")
                 # model claimed an answer we cannot find in the words: discard it
@@ -385,6 +387,8 @@ QUESTION_HINT = ('if she asks something, intent is "answer" and value is the kin
                  '"cost" if she asks how much; "none" if she has no questions or says thanks. If she reads numbers back AND '
                  'asks something new, report the new question, not "confirm"')
 QUESTION_KIND = Question("question_type", "Do you have any questions?", "enum", QUESTION_TYPES, hint=QUESTION_HINT)
+DATE_WORDS = re.compile(r"\b(monday|tuesday|wednesday|thursday|friday|saturday|sunday|january|february|march|april|may|june|"
+                        r"july|august|september|october|november|december|tomorrow|next week)\b", re.I)
 CALLBACK_LINE = "I want to get this right for you, so someone from your care team will call you back to go through it with you."
 
 
@@ -413,6 +417,8 @@ def patient_update(conv: Conversation, case: dict, supplier: str, delivery: str,
         "deductible": f"you pay the first part of the year's costs yourself, which is why it's about ${cost.start_amount:.0f} at first.",
         "billing": "it's usually a monthly bill from the supplier for your share.",
     }
+    delivery_day = set(rules.spoken_numbers(delivery))
+
     def promise_callback(kind: str) -> None:
         if kind not in out["callback"]:
             out["callback"].append(kind)
@@ -431,8 +437,13 @@ def patient_update(conv: Conversation, case: dict, supplier: str, delivery: str,
             break
         out["questions"].append(kind)
         if kind == "confirm":
-            # Code, not the model, checks her numbers: both amounts must be in what she said.
-            said = rules.spoken_numbers(reply)
+            # Code, not the model, checks what she read back: both amounts, or the delivery day.
+            said = set(rules.spoken_numbers(reply))
+            amounts = {round(cost.start_amount), round(cost.then_amount), round(cost.total)}
+            if not said & amounts and DATE_WORDS.search(reply):  # she is checking the delivery date, not the cost
+                right = delivery_day <= said
+                reply = conv.say(f"{'Yes,' if right else 'Not quite, it comes'} {delivery}. Anything else?")
+                continue
             if round(cost.start_amount) in said and round(cost.then_amount) in said:
                 again = out["understood"]
                 out["understood"] = True  # she taught it back unprompted

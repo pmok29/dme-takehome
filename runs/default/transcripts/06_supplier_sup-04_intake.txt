@@ -2,7 +2,7 @@ supplier_sup-04_intake  |  Wed 13 Jan 2027 09:00  |  outcome: reject
 
 CALLEE: Northside CarePlus Equipment, this is Renee.
 AGENT: Hi, this is Alex, a care coordinator calling on behalf of a Medicare patient who needs a standard manual wheelchair. Are you currently accepting new Original Medicare Part B patients?
-CALLEE: Yes, we are.
+CALLEE: Yes, we accept new Original Medicare Part B patients.
 AGENT: Do you have a standard manual wheelchair, HCPCS code K0001, available now?
-CALLEE: No, we don't have those available right now.
+CALLEE: No, we don't have the K0001 available now.
 AGENT: Understood, thank you for letting me know. Have a good day.

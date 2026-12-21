@@ -12,7 +12,7 @@ Python 3.10+.
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-pytest                                   # 40 tests, offline, no key
+pytest                                   # 43 tests, offline, no key
 python -m dme --replay                   # replay the recorded live run: no key, no network
 
 cp .env.example .env                     # add a free NVIDIA and/or Groq key

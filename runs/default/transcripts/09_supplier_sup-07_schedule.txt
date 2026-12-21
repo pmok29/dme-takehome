@@ -2,5 +2,7 @@ supplier_sup-07_schedule  |  Thu 14 Jan 2027 10:00  |  outcome: delivery Tue 19 
 
 CALLEE: Halsted Home Health Supply, this is Marcus.
 AGENT: Hi, this is Alex about Eleanor Martinez. Her signed order for a standard manual wheelchair, K0001, from Dr. Chen is complete and I'm faxing it to you now. What's the earliest you can deliver to her?
-CALLEE: I'll need Eleanor's Medicare insurance details to complete the intake. Once that's in, delivery is about 5 business days, so Tuesday January 19th in the morning window.
+CALLEE: I'll need Eleanor's Medicare Part B insurance information to process the order. Once I have that, I can confirm the delivery timeline.
+AGENT: She has Original Medicare Part B, with no supplemental plan. Hi, this is Alex about Eleanor Martinez. Her signed order for a standard manual wheelchair, K0001, from Dr. Chen is complete and I'm faxing it to you now. What's the earliest you can deliver to her?
+CALLEE: Got it, Alex. I'll note Eleanor Martinez with Original Medicare Part B. I'll expect your fax and can offer delivery on Tuesday morning, January 19th.
 AGENT: Great, I'll let Eleanor know. Thank you. Goodbye.

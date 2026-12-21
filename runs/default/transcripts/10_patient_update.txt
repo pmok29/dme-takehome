@@ -4,7 +4,7 @@ CALLEE: Hello?
 AGENT: Hi, this is Alex, a care coordinator on Eleanor Martinez's care team. Am I speaking with Eleanor? Before I share anything, could you please tell me your date of birth?
 CALLEE: April twelfth, nineteen fifty-four.
 AGENT: Thank you, Eleanor. Good news: Dr. Chen signed the order for your wheelchair, and Halsted Home Health Supply will deliver it on Tuesday, January 19. Medicare rents the chair for you. Because you don't have a supplemental plan, you'll pay about $30 a month for the first 9 months, while your yearly deductible is used up, then about $6 a month, for up to 13 months in all, about $304 in total. After that the chair is yours. These are estimates; the supplier will send the exact bill. Do you have any questions?
-CALLEE: So I pay thirty dollars a month until the deductible is used up, then six dollars a month, and after about thirteen months the chair is mine? Is that right?
+CALLEE: Thank you for explaining. I'm just trying to keep track: so it's thirty dollars a month for the first nine months, then six dollars after that, until I've paid about three hundred four dollars total, correct?
 AGENT: Yes, that's exactly right. Anything else?
-CALLEE: Okay, thank you. I think I've got it.
+CALLEE: That's a big help, thank you. I was worried about the costs, but this makes sense. I appreciate you calling.
 AGENT: Thank you, Eleanor. We'll check in after the delivery. Take care. Goodbye.
