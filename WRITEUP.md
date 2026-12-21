@@ -40,10 +40,10 @@ All four scenarios ran on free open-weight models; nothing was paid for.
 |---|---|---|---|
 | default (recorded) | Silent supplier dropped at 48h, order routed to the MA by name, resolved | 66 | 0 |
 | wrong_code | K0004 caught, one correction, resolved | 71 | 0 |
-| order_stalls | Escalated on day 7: call Dr. Chen directly | 38 | 1 |
-| all_decline | Escalated after all 12 suppliers ruled out | 63 | 0 |
+| order_stalls | Escalated on day 7: call Dr. Chen directly | 65 | 0 |
+| all_decline | Escalated after all 12 suppliers ruled out | 36 | 0 |
 
-order_stalls and all_decline last completed one code change earlier: their reruns on the final code hit both free tiers' daily limits and stopped with the designed "providers down" escalation. The discarded answer was the model returning "no direct line" as the order's owner, with a quote nobody said; the check caught it. On the recorded run NVIDIA rate-limited the interpreter, so it failed over to Groq's qwen3.8-27b.
+No answer was discarded on the final code; earlier runs discarded a few, each the model returning "no direct line" as the order's owner with a quote nobody said, and the check caught every one. On the recorded run NVIDIA rate-limited the interpreter, so it failed over to Groq's qwen3.8-27b.
 
 Live runs found what offline tests couldn't, and each finding changed the design: a supplier demanding her Medicare ID got the same line five times, and Eleanor got the same cost paragraph three times when asking about billing (rule 4); a digit-based DOB check failed on "April twelfth, nineteen fifty-four" (spoken-number parsing); Groq's free tier caps at about 100 requests per model per day, so volume moved to NVIDIA; and reasoning models sometimes spent the whole token budget thinking or stopped mid-number ("extension 2" for 214), so a cut-off reply now gets one retry with more room. The last round caught wording faults: "anything else I can note?" got "I can't share that by phone", and Eleanor checking the delivery day was graded as a cost read-back; the date is now checked by code too.
 
